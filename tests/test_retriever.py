@@ -220,3 +220,8 @@ def test_chroma_index_roundtrip(
     assert index.count() == len(chunks)
     r = HybridRetriever(chunks, embedder=embedder, dense=index)
     assert r.retrieve("Article 21A", 1)[0].chunk.metadata.article_number == "ART_21A"
+
+
+def test_still_marks_a_question_as_historical() -> None:
+    assert analyze_query("Is the right to property still a fundamental right?").historical
+    assert "duration" in expand_query("How long does the House of the People last?")

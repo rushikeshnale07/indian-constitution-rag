@@ -412,3 +412,23 @@ def test_provider_from_settings() -> None:
     assert provider_from_settings(Settings()).name == "ollama:qwen3.5:9b"
     with pytest.raises(LLMError):
         provider_from_settings(Settings(llm_provider="nope"))
+
+
+def test_bold_and_parenthesized_citations_are_accepted(
+    chunks: list[Chunk], provisions: dict
+) -> None:
+    """qwen3.5 sometimes writes **Article 85(2)(b), Part V** instead of brackets."""
+    hits = hits_for(chunks, "ART_19", "ART_21")
+    check = check_citations(
+        "According to **Article 19(1)(a), Part III**, speech is free. Life is protected "
+        "(Article 21, Part III). Article 21 is mentioned in prose without a Part.",
+        hits,
+        provisions,
+    )
+    assert check.ok
+    assert [c.text for c in check.citations] == [
+        "[Article 19(1)(a), Part III]",
+        "[Article 21, Part III]",
+    ]
+    assert "According to [Article 19(1)(a), Part III], speech" in check.text
+    assert "Article 21 is mentioned in prose" in check.text

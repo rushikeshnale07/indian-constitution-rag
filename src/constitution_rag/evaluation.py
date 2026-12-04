@@ -234,7 +234,11 @@ def evaluate_retrieval(
 # Answers
 # --------------------------------------------------------------------------- #
 
-_QUOTE_RE = re.compile(r"[\"“]([^\"“”]{10,400})[\"”]")
+# Quotes pair up left to right, so a short quoted term ("House") can't pull the text
+# between two quotations into a false match. Newlines end a quote.
+_QUOTE_RE = re.compile(r"[\"“]([^\"“”\n]{1,600})[\"”]")
+_ELLIPSIS_RE = re.compile(r"\.{3}|…")
+_CITE_RE = re.compile(r"\s*\[(?:Article|Preamble|[A-Z][a-z]+ Schedule|Schedule)[^\]]*\]")
 
 
 def _norm(text: str) -> str:
@@ -250,11 +254,17 @@ def check_quotes(answer: str, sources: Iterable[str]) -> tuple[int, int, list[st
     missing: list[str] = []
     for m in _QUOTE_RE.finditer(answer):
         quote = m.group(1).strip()
-        words = _norm(quote)
-        if len(words.split()) < 4:
+        # A quote may elide text ("The President shall... constitute a Council") or carry
+        # a citation the model inserted: each remaining fragment must appear verbatim.
+        fragments = [
+            words
+            for part in _ELLIPSIS_RE.split(quote)
+            if len((words := _norm(_CITE_RE.sub(" ", part))).split()) >= 4
+        ]
+        if not fragments:
             continue  # short phrases ("Money Bills") are names, not quotations
         checked += 1
-        if words in haystack:
+        if all(f in haystack for f in fragments):
             found += 1
         else:
             missing.append(quote)
@@ -266,7 +276,6 @@ JUDGE_SYSTEM = (
     "Reply with exactly one word: SUPPORTED if the source text states or directly "
     "implies the claim, otherwise UNSUPPORTED."
 )
-_CITE_RE = re.compile(r"\s*\[(?:Article|Preamble|[A-Z][a-z]+ Schedule|Schedule)[^\]]*\]")
 
 
 def _claims(answer: str) -> list[tuple[str, list[str]]]:

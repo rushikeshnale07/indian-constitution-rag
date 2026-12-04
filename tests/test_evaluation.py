@@ -239,3 +239,20 @@ def test_reports_are_saved(tmp_path: Path, retriever: HybridRetriever) -> None:
     md = (folder / "report.md").read_text()
     assert "| hybrid | 100% | 100% | 1.00 | 0/2 |" in md
     assert (folder / "report.json").exists()
+
+
+def test_check_quotes_handles_ellipses_citations_and_short_terms() -> None:
+    source = (
+        "1[279A. Goods and Services Tax Council.—(1) The President shall, within sixty days, "
+        "by order, constitute a Council to be called the Goods and Services Tax Council. "
+        "rights conferred by 2[article 14 or] article 19"
+    )
+    answer = (
+        '"The President shall... constitute a Council to be called the Goods and Services '
+        'Tax Council." **"House"** means either House of Parliament [Tenth Schedule]. '
+        '**"legislature party"** refers to a group. "or takes away any of the rights '
+        'conferred by [Article 14, Part III]"'
+    )
+    checked, found, missing = check_quotes(answer, [source])
+    assert (checked, found) == (2, 1)
+    assert missing == ["or takes away any of the rights conferred by [Article 14, Part III]"]

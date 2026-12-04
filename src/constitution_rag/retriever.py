@@ -222,6 +222,7 @@ QUERY_SYNONYMS: dict[str, str] = {
     "president's rule": "failure of constitutional machinery in states",
     "centre": "union",
     "central government": "union government",
+    "how long": "duration",
 }
 _SYNONYM_RE = re.compile(
     r"\b(" + "|".join(re.escape(k) for k in sorted(QUERY_SYNONYMS, key=len, reverse=True)) + r")\b",
@@ -535,7 +536,7 @@ def reciprocal_rank_fusion(rankings: Iterable[Sequence[str]], k: int = 60) -> di
 
 _HISTORICAL_RE = re.compile(
     r"\b(repeal|omit|delet|histor|original|former|earlier|used to|abolish|remov|struck|"
-    r"before the \w+ amendment|no longer|still (?:valid|in force|apply|exist))",
+    r"before the \w+ amendment|no longer|still)",
     re.IGNORECASE,
 )
 
