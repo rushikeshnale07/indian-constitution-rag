@@ -21,7 +21,8 @@ The Constitution's numbering breaks naive pipelines, so identifiers are first-cl
 ## Roadmap
 
 1. **Foundations** (done): project scaffolding, `normalizer.py`, shared pydantic schemas, tests.
-2. **Ingestion**: parse the Legislative Department PDF (headers, footers, footnotes) and chunk it by Article.
+2. **Ingestion** (done): `parser.py` and `chunker.py` turn the Legislative Department edition
+   into Article-level chunks with Part, Chapter, clauses, amendment history and status.
 3. **Retrieval and answers**: legal BM25 plus `bge-base-en-v1.5` in ChromaDB, RRF, exact-match
    boost, optional reranker, grounded generation via Ollama, Streamlit UI.
 4. **Evaluation**: Article Recall@K, near-miss queries (21 vs 21A), and faithfulness.
@@ -37,9 +38,15 @@ indian-constitution-rag/
 ├── src/constitution_rag/
 │   ├── config.py           # settings (CRAG_* env overrides), MPS device detection
 │   ├── normalizer.py       # canonical legal identifier engine
+│   ├── parser.py           # pages -> Preamble, Articles, Schedules (+ footnotes, status)
+│   ├── chunker.py          # Article-bounded chunks, long Articles split by clause
+│   ├── ingest.py           # CLI: source -> data/processed/chunks.jsonl
 │   └── schemas.py          # Chunk, ChunkMetadata, AmendmentNote, RetrievalHit
 └── tests/
+    ├── fixtures/sample_constitution.txt   # small excerpt mimicking the official layout
     ├── test_normalizer.py
+    ├── test_parser.py
+    ├── test_chunker.py
     └── test_schemas.py
 ```
 
@@ -70,3 +77,48 @@ for ref in extract_references("Is 21A different from Article 21?", allow_bare=Tr
 
 `allow_bare=True` is for user queries, where people type `21A` or `19(1)(a)` with no
 "Article" prefix. A bare plain number like `21` is never read as an Article.
+
+## Ingesting the Constitution
+
+Put the Legislative Department edition in `data/raw/` as `constitution_of_india.pdf`
+(read with PyMuPDF) or as extracted text, `constitution_of_india.txt`. Then:
+
+```bash
+pip install -e ".[ingest,dev]"
+python -m constitution_rag.ingest data/raw/constitution_of_india.txt
+```
+
+```
+Source:            constitution_of_india.txt
+Articles:          503  (omitted/repealed: 33)
+Schedules/Lists:   15
+Footnotes:         761  (unattached: 4)
+Chunks:            745  (provisions split by clause: 76)
+Chunk tokens:      max 394, mean 219
+```
+
+It writes three files to `data/processed/`:
+
+- `chunks.jsonl`: one chunk per line. Each chunk's text starts with a header such as
+  `Article 21A - Right to education | Part III - Fundamental Rights | Right to Freedom`, so a
+  piece of a split Article still says where it comes from.
+- `provisions.json`: the full parsed structure (segments per clause, pages, footnotes).
+- `catalog.json`: every provision key, plus the ones that are omitted or repealed.
+
+What the parser handles:
+
+- Page headers, running heads (`(Part III.—Fundamental Rights)`) and page numbers.
+- Footnotes at the bottom of the page, or at the top where extraction put them there,
+  attached to the provision that carries their marker. Each one becomes an
+  `AmendmentNote` with the action, amending Act (`AMEND_86`, with `ibid.` resolved) and
+  effective date.
+- Superscript markers on their own line, inline (`2[unity ...]`, `2***`), or glued onto
+  an Article number (`731D.` is marker 7 plus Article 31D).
+- Omitted Articles (`31. [Compulsory acquisition of property.].—Omitted by ...`) get
+  `status = omitted`, and omitted clauses such as `19(1)(f)` are listed in `omitted_clauses`.
+- Clause hierarchy, `(1)` then `(a)` then `(i)`, including `(i)` used as a letter after `(h)`.
+- The Part III sub-headings (Right to Equality, ...) and the Chapters of Parts V, VI, XI,
+  XII, XIV and XVII.
+- Schedules, with the Seventh Schedule split into its three Lists and chunked entry by entry.
+
+With the full source in `data/raw/`, `pytest` also runs the whole-document checks.
