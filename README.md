@@ -26,7 +26,8 @@ The Constitution's numbering breaks naive pipelines, so identifiers are first-cl
 3. **Retrieval and answers** (done): legal BM25 plus `bge-base-en-v1.5` in ChromaDB, RRF,
    exact-match boost, optional reranker, grounded generation with checked citations via Ollama
    (`qwen3.5:9b`), a `crag` CLI and a Streamlit UI.
-4. **Evaluation**: Article Recall@K, near-miss queries (21 vs 21A), and faithfulness.
+4. **Evaluation** (done): an 85-question golden set, Recall@K / MRR / near-miss errors per
+   retrieval mode, and answer checks (citations, refusals, quotes, claim-level faithfulness).
 
 ## Layout
 
@@ -45,7 +46,9 @@ indian-constitution-rag/
 │   ├── retriever.py        # legal BM25 + dense (ChromaDB) + RRF + exact boost + reranker
 │   ├── generator.py        # grounded prompt, citation checker/repair, LLM providers
 │   ├── pipeline.py         # ConstitutionQA: retrieve then generate
-│   ├── cli.py              # `crag doctor | index | search | ask | ui`
+│   ├── cli.py              # `crag doctor | index | search | ask | ui | eval`
+│   ├── evaluation.py       # retrieval and answer metrics, reports
+│   ├── data/golden_questions.jsonl   # 85 questions with their expected provisions
 │   ├── app.py              # Streamlit UI
 │   └── schemas.py          # Chunk, ChunkMetadata, RetrievalHit, GroundedAnswer, Citation
 └── tests/
@@ -56,6 +59,7 @@ indian-constitution-rag/
     ├── test_retriever.py
     ├── test_generator.py
     ├── test_cli.py
+    ├── test_evaluation.py
     └── test_schemas.py
 ```
 
@@ -199,3 +203,54 @@ Every field in `config.py` can be set with a `CRAG_` environment variable:
 For Claude instead of a local model: `pip install -e ".[anthropic]"`, then
 `ant auth login` (or set `ANTHROPIC_API_KEY`) and `crag ask "..." --provider anthropic`
 (default model `claude-opus-5-5`, effort set by `CRAG_API_EFFORT`).
+
+## Evaluation (Phase 4)
+
+`src/constitution_rag/data/golden_questions.jsonl` holds 85 questions, each with the
+provisions that answer it:
+
+| Category | n | Example |
+|---|---|---|
+| named | 8 | "Summarise Article 243B." |
+| near_miss | 14 | "What does Article 39(a) require?" must not return 39A first |
+| clause | 9 | "What does 19(1)(g) protect?" |
+| schedule | 9 | "What is Entry 97 of List I?" |
+| semantic | 32 | "Who decides disputes over inter-State river waters?" (no numbers) |
+| amendment | 5 | "What did the Eighty-sixth Amendment insert about education?" |
+| inactive | 4 | "Is the right to property still a fundamental right?" |
+| unanswerable | 4 | "What is the punishment for theft?" must be refused |
+
+Near-miss questions list their *confusers* (`ART_21A` for a question about `ART_21`).
+
+### Retrieval
+
+```bash
+crag eval retrieval                 # bm25, dense, rrf, hybrid
+crag eval retrieval --rerank        # adds hybrid+rerank
+```
+
+For each mode: Recall@1/3/5/10 over distinct provisions, MRR, and near-miss errors (a
+confuser ranked above the expected provision), plus a per-category table and the questions
+that were not ranked first. The modes are an ablation: `bm25` and `dense` alone, `rrf`
+(both, fused, no boosts) and `hybrid` (with the exact-provision, amendment and Part boosts).
+
+### Answers
+
+```bash
+crag eval answers                   # all 85 questions, about 30 to 40 minutes on qwen3.5:9b
+crag eval answers --limit 10 --no-judge     # a quick smoke run
+crag eval answers --category near_miss inactive unanswerable
+```
+
+| Metric | What it checks |
+|---|---|
+| Citations verified | every citation resolved to a retrieved provision, Part and clause |
+| Cites the expected provision | the answer cites at least one of the golden provisions |
+| Cites only a near miss | it cites a confuser and not the expected provision |
+| Refusals correct | unanswerable questions refused, answerable ones answered |
+| Quotes found word for word | every quoted passage of 4+ words appears in the retrieved text |
+| Claims supported (judge) | each cited sentence is put to the model with only the text it cites; it must say SUPPORTED (`--no-judge` to skip) |
+
+Reports go to `data/eval/<timestamp>/report.md` and `report.json`. The judge is the same
+local model as the generator, so treat its score as a screen for problems, and read the
+"Answers to look at" list.

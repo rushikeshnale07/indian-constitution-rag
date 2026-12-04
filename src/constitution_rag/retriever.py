@@ -615,6 +615,10 @@ class RetrieverConfig:
     amendment_boost: float = 1.0  # provisions changed by a cited Amendment Act
     inactive_penalty: float = 0.5
     rerank_top: int = 20
+    # Ablation switches, used by the evaluation to measure each stage on its own.
+    use_bm25: bool = True
+    use_dense: bool = True
+    boosts: bool = True  # exact-provision, amendment and Part boosts
 
 
 def load_chunks(path: str | Path) -> list[Chunk]:
@@ -699,11 +703,13 @@ class HybridRetriever:
         def allowed(c: Chunk) -> bool:
             return _matches_where(c, where)
 
-        bm25_ids = [
-            self.chunks[i].chunk_id for i, _ in self.bm25.search(query, cfg.candidates, allowed)
-        ]
+        bm25_ids: list[str] = []
+        if cfg.use_bm25:
+            bm25_ids = [
+                self.chunks[i].chunk_id for i, _ in self.bm25.search(query, cfg.candidates, allowed)
+            ]
         dense_ids: list[str] = []
-        if self.embedder is not None and self.dense is not None:
+        if cfg.use_dense and self.embedder is not None and self.dense is not None:
             vec = self.embedder.embed_query(query)
             dense_ids = [
                 cid for cid, _ in self.dense.search(vec, cfg.candidates, where) if cid in self.by_id
@@ -714,7 +720,7 @@ class HybridRetriever:
 
         # Exact-match boost (and injection of named provisions).
         exact: set[str] = set()
-        for key in qa.provisions:
+        for key in qa.provisions if cfg.boosts else []:
             chunks = [c for c in self.by_provision.get(key, []) if allowed(c)]
             if not chunks and key == "SCHED_7":
                 chunks = [
@@ -736,7 +742,7 @@ class HybridRetriever:
         # Provisions changed by a cited Amendment Act are what such a query is about.
         # Amendment history is per provision, so only its first chunk is lifted: a long
         # Schedule split into 20 chunks must not crowd out everything else.
-        if qa.amendments:
+        if qa.amendments and cfg.boosts:
             for c in self.chunks:
                 if c.metadata.split_index:
                     continue
@@ -749,7 +755,7 @@ class HybridRetriever:
 
         for cid in list(scores):
             meta = self.by_id[cid].metadata
-            if cid not in exact and meta.part and meta.part in qa.parts:
+            if cfg.boosts and cid not in exact and meta.part and meta.part in qa.parts:
                 scores[cid] += cfg.context_boost * unit
             inactive = meta.status is not ProvisionStatus.ACTIVE
             if inactive and cid not in exact:
