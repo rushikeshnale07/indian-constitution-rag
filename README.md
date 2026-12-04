@@ -5,6 +5,10 @@ Constitution of India. It combines BM25 and dense vector search with Reciprocal 
 Fusion, answers through a local LLM in Ollama, and cites every claim as
 `[Article X(Y), Part Z]`.
 
+On an 85-question test set it finds the right provision in the top 5 for 98% of
+questions, never ranks a look-alike Article (21A for 21) above the right one, and 93% of
+its answers have fully verified citations. See [Results](#results).
+
 The Constitution's numbering breaks naive pipelines, so identifiers are first-class:
 
 | Written as | Means | Canonical key |
@@ -254,3 +258,48 @@ crag eval answers --category near_miss inactive unanswerable
 Reports go to `data/eval/<timestamp>/report.md` and `report.json`. The judge is the same
 local model as the generator, so treat its score as a screen for problems, and read the
 "Answers to look at" list.
+
+### Results
+
+Measured on 2026-12-04 on a MacBook Air (M-series, 16 GB) with `bge-base-en-v1.5` on MPS
+and `qwen3.5:9b` in Ollama, over 746 chunks covering 503 Articles.
+
+**Retrieval** (81 answerable questions; 15 near-miss pairs):
+
+| Mode | R@1 | R@3 | R@5 | R@10 | MRR | Near-miss errors |
+|---|---|---|---|---|---|---|
+| bm25 | 79% | 88% | 90% | 96% | 0.85 | 0/15 |
+| dense | 69% | 83% | 89% | 94% | 0.78 | 4/15 |
+| rrf (bm25 + dense) | 80% | 94% | 96% | 98% | 0.87 | 1/15 |
+| **hybrid** (rrf + boosts) | **88%** | **95%** | **98%** | **99%** | **0.92** | **0/15** |
+| hybrid + reranker | 88% | 95% | 96% | 99% | 0.92 | 0/15 |
+
+- Dense search alone confuses look-alike numbers: for "Is Article 21A different from
+  Article 21?" it left Article 21A out of its top 40. BM25's identifier tokens and the
+  exact-provision boost fix that.
+- The `bge-reranker-base` cross-encoder added no accuracy and took 94 s for the 81
+  questions, against 1 s for hybrid, so it stays off by default.
+- What is left: plain-English questions where the right Article comes 2nd to 4th, such as
+  "Who conducts elections in India?" (Article 324).
+
+**Answers** (all 85 questions, `qwen3.5:9b`, about 35 s per answer):
+
+| Metric | Score |
+|---|---|
+| Citations verified | 93% |
+| Cites the expected provision | 93% |
+| Cites only a near miss | 0% |
+| Refusals correct | 100% (4 of 4 unanswerable refused, none wrongly refused) |
+| Quotes found word for word | 90% |
+| Claims supported by cited text (judge) | 94% |
+
+Most failures in that run were in the checker, not the model (bold citations, quotes
+with ellipses), and two retrieval misses ("Is the right to property *still* ...",
+"How long does the House of the People last?"). After those fixes, the 19 questions that
+had been flagged were re-run: all 19 cited the expected provision, 17 of 19 had fully
+verified citations and 95% of quotes were word for word.
+
+Known weaknesses of the 9B model: on long provisions (Article 371A, the Tenth Schedule) it
+sometimes adds details from parts that were not retrieved, and it can misquote a clause
+while still citing the right one, which the citation check does not catch. A larger model
+(`--provider anthropic`) is the simplest way to reduce both.
