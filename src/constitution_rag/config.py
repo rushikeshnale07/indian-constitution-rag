@@ -18,7 +18,7 @@ class Settings(BaseModel):
 
     embedding_model: str = "BAAI/bge-base-en-v1.5"
     reranker_model: str = "BAAI/bge-reranker-base"
-    max_chunk_tokens: int = 512
+    max_chunk_tokens: int = 400  # headroom under bge-base-en-v1.5's 512-token limit
     rrf_k: int = 60
 
     ollama_base_url: str = "http://localhost:11434"

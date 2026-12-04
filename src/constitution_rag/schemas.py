@@ -51,7 +51,14 @@ class ChunkMetadata(BaseModel):
     chapter: str | None = None
     article_number: str = Field(description="ART_21A, SCHED_7_LIST_1, PREAMBLE, ...")
     article_title: str | None = Field(default=None, description="Marginal heading.")
-    clauses_present: list[str] = Field(default_factory=list, description='e.g. ["1", "1(a)"]')
+    citation: str = Field(default="", description='Human citation, e.g. "Article 21A".')
+    clauses_present: list[str] = Field(
+        default_factory=list,
+        description='Clause labels (["1", "1(a)"]) or, for Schedules, item/entry numbers.',
+    )
+    omitted_clauses: list[str] = Field(
+        default_factory=list, description='Clauses whose text was omitted, e.g. ["1(f)"].'
+    )
     amendment_history: list[AmendmentNote] = Field(default_factory=list)
     status: ProvisionStatus = ProvisionStatus.ACTIVE
     is_split: bool = Field(default=False, description="True when a long Article was split.")

@@ -52,8 +52,8 @@ class TestInsertedArticleVsClause:
             ("ART_21A", "ART_21A"),
             ("Article 300-A", "ART_300A"),
             ("Article 300A", "ART_300A"),
-            ("300–A", "ART_300A"),  # en dash from PDFs
-            ("300‑A", "ART_300A"),  # non-breaking hyphen
+            ("300\u2013A", "ART_300A"),  # en dash from PDFs
+            ("300\u2011A", "ART_300A"),  # non-breaking hyphen
             ("Article 371J", "ART_371J"),
             ("Article 243ZG", "ART_243ZG"),
             ("Article 51A", "ART_51A"),
@@ -377,10 +377,18 @@ class TestNumerals:
     @pytest.mark.parametrize(
         ("text", "value"),
         [
-            ("first", 1), ("Seventh", 7), ("twelfth", 12), ("Twentieth", 20),
-            ("Forty-fourth", 44), ("forty fourth", 44), ("Ninety-ninth", 99),
-            ("Hundredth", 100), ("One Hundred and First", 101),
-            ("One Hundred and Sixth", 106), ("44th", 44), ("1st", 1),
+            ("first", 1),
+            ("Seventh", 7),
+            ("twelfth", 12),
+            ("Twentieth", 20),
+            ("Forty-fourth", 44),
+            ("forty fourth", 44),
+            ("Ninety-ninth", 99),
+            ("Hundredth", 100),
+            ("One Hundred and First", 101),
+            ("One Hundred and Sixth", 106),
+            ("44th", 44),
+            ("1st", 1),
         ],
     )
     def test_ordinals(self, text: str, value: int) -> None:
@@ -412,7 +420,7 @@ class TestCanonicalize:
     def test_spans_point_into_text(self) -> None:
         text = "See Art. 21-A, Part IVA and the Union List."
         for ref in extract_references(text):
-            assert text[ref.start:ref.end] == ref.raw
+            assert text[ref.start : ref.end] == ref.raw
 
     def test_mixed_query_order(self) -> None:
         text = (

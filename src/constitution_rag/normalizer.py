@@ -94,9 +94,7 @@ PART_TITLES: dict[str, str] = {
     "PART_XIX": "Miscellaneous",
     "PART_XX": "Amendment of the Constitution",
     "PART_XXI": "Temporary, Transitional and Special Provisions",
-    "PART_XXII": (
-        "Short Title, Commencement, Authoritative Text in Hindi and Repeals"
-    ),
+    "PART_XXII": ("Short Title, Commencement, Authoritative Text in Hindi and Repeals"),
 }
 
 #: Parts whose entire text has been omitted. Omitted by the Constitution
@@ -104,8 +102,18 @@ PART_TITLES: dict[str, str] = {
 REPEALED_PARTS: frozenset[str] = frozenset({"PART_VII"})
 
 SCHEDULE_ORDINALS: tuple[str, ...] = (
-    "first", "second", "third", "fourth", "fifth", "sixth",
-    "seventh", "eighth", "ninth", "tenth", "eleventh", "twelfth",
+    "first",
+    "second",
+    "third",
+    "fourth",
+    "fifth",
+    "sixth",
+    "seventh",
+    "eighth",
+    "ninth",
+    "tenth",
+    "eleventh",
+    "twelfth",
 )
 
 #: Seventh Schedule list number -> name.
@@ -117,7 +125,7 @@ SEVENTH_SCHEDULE_LISTS: dict[int, str] = {
 _LIST_NAME_TO_NUMBER = {v.split()[0].lower(): k for k, v in SEVENTH_SCHEDULE_LISTS.items()}
 
 # All the dash-like characters seen in PDFs and typed queries.
-_HYPHEN_CHARS = "-‐‑‒–—−"
+_HYPHEN_CHARS = "-\u2010\u2011\u2012\u2013\u2014\u2212"
 _H = f"[{re.escape(_HYPHEN_CHARS)}]"
 
 # --------------------------------------------------------------------------- #
@@ -149,8 +157,15 @@ def int_to_roman(number: int) -> str:
     if not 1 <= number <= 399:
         raise ValueError(f"Roman conversion supports 1-399, got {number}")
     pairs = (
-        (100, "C"), (90, "XC"), (50, "L"), (40, "XL"),
-        (10, "X"), (9, "IX"), (5, "V"), (4, "IV"), (1, "I"),
+        (100, "C"),
+        (90, "XC"),
+        (50, "L"),
+        (40, "XL"),
+        (10, "X"),
+        (9, "IX"),
+        (5, "V"),
+        (4, "IV"),
+        (1, "I"),
     )
     out: list[str] = []
     for value, sym in pairs:
@@ -161,21 +176,47 @@ def int_to_roman(number: int) -> str:
 
 
 _UNIT_ORDS = {
-    "first": 1, "second": 2, "third": 3, "fourth": 4, "fifth": 5,
-    "sixth": 6, "seventh": 7, "eighth": 8, "ninth": 9,
+    "first": 1,
+    "second": 2,
+    "third": 3,
+    "fourth": 4,
+    "fifth": 5,
+    "sixth": 6,
+    "seventh": 7,
+    "eighth": 8,
+    "ninth": 9,
 }
 _TEEN_ORDS = {
-    "tenth": 10, "eleventh": 11, "twelfth": 12, "thirteenth": 13,
-    "fourteenth": 14, "fifteenth": 15, "sixteenth": 16, "seventeenth": 17,
-    "eighteenth": 18, "nineteenth": 19,
+    "tenth": 10,
+    "eleventh": 11,
+    "twelfth": 12,
+    "thirteenth": 13,
+    "fourteenth": 14,
+    "fifteenth": 15,
+    "sixteenth": 16,
+    "seventeenth": 17,
+    "eighteenth": 18,
+    "nineteenth": 19,
 }
 _TENS_CARDS = {
-    "twenty": 20, "thirty": 30, "forty": 40, "fifty": 50,
-    "sixty": 60, "seventy": 70, "eighty": 80, "ninety": 90,
+    "twenty": 20,
+    "thirty": 30,
+    "forty": 40,
+    "fifty": 50,
+    "sixty": 60,
+    "seventy": 70,
+    "eighty": 80,
+    "ninety": 90,
 }
 _TENS_ORDS = {
-    "twentieth": 20, "thirtieth": 30, "fortieth": 40, "fiftieth": 50,
-    "sixtieth": 60, "seventieth": 70, "eightieth": 80, "ninetieth": 90,
+    "twentieth": 20,
+    "thirtieth": 30,
+    "fortieth": 40,
+    "fiftieth": 50,
+    "sixtieth": 60,
+    "seventieth": 70,
+    "eightieth": 80,
+    "ninetieth": 90,
 }
 
 
@@ -405,13 +446,50 @@ _CLAUSE_OF_RE = re.compile(
 
 # Query mode: an identifier with no "Article" prefix ("21A", "19(1)(a)").
 _BARE_RE = re.compile(rf"(?<![\w.\\/{re.escape(_HYPHEN_CHARS)}]){_ITEM}")
-_BARE_BLOCKING_WORDS = frozenset({
-    "act", "amendment", "annexure", "appendix", "art", "article", "articles", "arts",
-    "chapter", "clause", "entries", "entry", "fig", "form", "item", "list", "no",
-    "order", "p", "page", "para", "paragraph", "part", "parts", "pp", "reg",
-    "regulation", "rs", "rule", "rules", "s", "sch", "schedule", "sec", "section",
-    "sections", "sub-clause", "table", "vol", "volume",
-})
+_BARE_BLOCKING_WORDS = frozenset(
+    {
+        "act",
+        "amendment",
+        "annexure",
+        "appendix",
+        "art",
+        "article",
+        "articles",
+        "arts",
+        "chapter",
+        "clause",
+        "entries",
+        "entry",
+        "fig",
+        "form",
+        "item",
+        "list",
+        "no",
+        "order",
+        "p",
+        "page",
+        "para",
+        "paragraph",
+        "part",
+        "parts",
+        "pp",
+        "reg",
+        "regulation",
+        "rs",
+        "rule",
+        "rules",
+        "s",
+        "sch",
+        "schedule",
+        "sec",
+        "section",
+        "sections",
+        "sub-clause",
+        "table",
+        "vol",
+        "volume",
+    }
+)
 _PREV_WORD_RE = re.compile(r"([A-Za-z][A-Za-z\-]*)\.?\s*$")
 
 _PART_PREFIX_RE = re.compile(rf"(?<![A-Za-z])(?P<kw>parts?)\s*{_H}?\s*", re.IGNORECASE)
@@ -419,10 +497,31 @@ _PART_ITEM_RE = re.compile(
     rf"(?P<num>[IVXLivxl]{{1,5}}|\d{{1,2}})(?:{_H}?(?P<suffix>[A-Ca-c]))?(?![A-Za-z0-9])"
 )
 # "the part I liked" is English, not Part I.
-_DETERMINERS = frozenset({
-    "a", "an", "the", "this", "that", "which", "what", "my", "your", "our", "every",
-    "any", "one", "each", "no", "some", "best", "first", "last", "hard", "easy",
-})
+_DETERMINERS = frozenset(
+    {
+        "a",
+        "an",
+        "the",
+        "this",
+        "that",
+        "which",
+        "what",
+        "my",
+        "your",
+        "our",
+        "every",
+        "any",
+        "one",
+        "each",
+        "no",
+        "some",
+        "best",
+        "first",
+        "last",
+        "hard",
+        "easy",
+    }
+)
 
 _SCHED_ORD_RE = re.compile(
     rf"(?<![A-Za-z])(?P<ord>{_alt(SCHEDULE_ORDINALS)}|\d{{1,2}}\s?(?:st|nd|rd|th))"
@@ -444,9 +543,7 @@ _ENTRY_RE = re.compile(
     r"(?<![A-Za-z])entr(?:y|ies)\s*(?:no\.?\s*)?(?P<num>\d{1,3}[A-Za-z]?)(?![A-Za-z0-9])",
     re.IGNORECASE,
 )
-_SCHED_CONNECTOR_RE = re.compile(
-    r"^(?:[\s,()]+|\b(?:of|in|under|the|to|from)\b)*$", re.IGNORECASE
-)
+_SCHED_CONNECTOR_RE = re.compile(r"^(?:[\s,()]+|\b(?:of|in|under|the|to|from)\b)*$", re.IGNORECASE)
 
 _AMEND_ACT_RE = re.compile(
     rf"(?<![A-Za-z])constitution\s*\(\s*(?P<ord>{_ORDINAL_WORDS_RE}|{_NUMERIC_ORDINAL_RE})"
@@ -478,7 +575,11 @@ class _Candidate:
 
 
 def _article_ref(
-    text: str, m: re.Match[str], *, start: int | None = None, bare: bool = False,
+    text: str,
+    m: re.Match[str],
+    *,
+    start: int | None = None,
+    bare: bool = False,
     extra_clauses: tuple[str, ...] = (),
 ) -> LegalReference | None:
     num = int(m.group("num"))
@@ -490,7 +591,7 @@ def _article_ref(
     s = m.start() if start is None else start
     return LegalReference(
         kind=RefKind.ARTICLE,
-        raw=text[s:m.end()],
+        raw=text[s : m.end()],
         start=s,
         end=m.end(),
         article=f"{num}{suffix}",
@@ -564,11 +665,15 @@ def _expand_range(text: str, lo: LegalReference, hi: LegalReference) -> list[Leg
     a, b = int(lo.article), int(hi.article)
     if not 0 < b - a <= _MAX_RANGE_EXPANSION:
         return []
-    raw = text[lo.start:hi.end]
+    raw = text[lo.start : hi.end]
     return [
         LegalReference(
-            kind=RefKind.ARTICLE, raw=raw, start=lo.start, end=hi.end,
-            article=str(n), from_range=True,
+            kind=RefKind.ARTICLE,
+            raw=raw,
+            start=lo.start,
+            end=hi.end,
+            article=str(n),
+            from_range=True,
         )
         for n in range(a + 1, b)
     ]
@@ -583,7 +688,7 @@ def _scan_bare_articles(text: str, known_articles: Collection[str] | None) -> li
             continue  # a bare "21" is just a number
         if suffix and not (suffix.isupper() or len(suffix) == 1):
             continue  # "44th", "2nd"
-        prev = _PREV_WORD_RE.search(text[max(0, m.start() - 30):m.start()])
+        prev = _PREV_WORD_RE.search(text[max(0, m.start() - 30) : m.start()])
         if prev and prev.group(1).lower() in _BARE_BLOCKING_WORDS:
             continue
         ref = _article_ref(text, m, bare=True)
@@ -612,12 +717,8 @@ def _scan_parts(text: str) -> list[_Candidate]:
         if not first:
             continue
         kw = pm.group("kw")
-        if (
-            first.group("num").upper() == "I"
-            and not first.group("suffix")
-            and kw.islower()
-        ):
-            prev = _PREV_WORD_RE.search(text[max(0, pm.start() - 20):pm.start()])
+        if first.group("num").upper() == "I" and not first.group("suffix") and kw.islower():
+            prev = _PREV_WORD_RE.search(text[max(0, pm.start() - 20) : pm.start()])
             if prev and prev.group(1).lower() in _DETERMINERS:
                 continue  # "the part I liked"
         items = [first]
@@ -636,10 +737,15 @@ def _scan_parts(text: str) -> list[_Candidate]:
             if key is None:
                 continue
             s = pm.start() if i == 0 else item.start()
-            refs.append(LegalReference(
-                kind=RefKind.PART, raw=text[s:item.end()], start=s, end=item.end(),
-                part=key.removeprefix("PART_"),
-            ))
+            refs.append(
+                LegalReference(
+                    kind=RefKind.PART,
+                    raw=text[s : item.end()],
+                    start=s,
+                    end=item.end(),
+                    part=key.removeprefix("PART_"),
+                )
+            )
         if refs:
             out.append(_Candidate(pm.start(), items[-1].end(), 3, refs))
     return out
@@ -701,7 +807,7 @@ def _scan_schedules(text: str) -> list[_Candidate]:
     for a in kept:
         if groups:
             g = groups[-1]
-            gap = text[g[-1].end:a.start]
+            gap = text[g[-1].end : a.start]
             if _SCHED_CONNECTOR_RE.match(gap) and all(x.kind != a.kind for x in g):
                 g.append(a)
                 continue
@@ -720,12 +826,24 @@ def _scan_schedules(text: str) -> list[_Candidate]:
         if schedule is None:
             continue  # a lone "Entry 97" is too ambiguous to resolve
         start, end = g[0].start, g[-1].end
-        out.append(_Candidate(start, end, 2, [LegalReference(
-            kind=RefKind.SCHEDULE, raw=text[start:end], start=start, end=end,
-            schedule=int(schedule),
-            list_number=int(list_no) if list_no is not None else None,
-            entry=str(entry) if entry is not None else None,
-        )]))
+        out.append(
+            _Candidate(
+                start,
+                end,
+                2,
+                [
+                    LegalReference(
+                        kind=RefKind.SCHEDULE,
+                        raw=text[start:end],
+                        start=start,
+                        end=end,
+                        schedule=int(schedule),
+                        list_number=int(list_no) if list_no is not None else None,
+                        entry=str(entry) if entry is not None else None,
+                    )
+                ],
+            )
+        )
     return out
 
 
@@ -740,10 +858,23 @@ def _scan_amendments(text: str) -> list[_Candidate]:
             if not 1 <= n <= MAX_AMENDMENT:
                 continue
             year = m.groupdict().get("year")
-            out.append(_Candidate(m.start(), m.end(), 4, [LegalReference(
-                kind=RefKind.AMENDMENT, raw=m.group(0), start=m.start(), end=m.end(),
-                amendment=n, amendment_year=int(year) if year else None,
-            )]))
+            out.append(
+                _Candidate(
+                    m.start(),
+                    m.end(),
+                    4,
+                    [
+                        LegalReference(
+                            kind=RefKind.AMENDMENT,
+                            raw=m.group(0),
+                            start=m.start(),
+                            end=m.end(),
+                            amendment=n,
+                            amendment_year=int(year) if year else None,
+                        )
+                    ],
+                )
+            )
     return out
 
 
