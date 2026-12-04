@@ -19,20 +19,26 @@ ingest = ["pymupdf>=1.24"]
 # Phase 3: hybrid retrieval
 retrieval = [
     "rank-bm25>=0.2.2",
+    "snowballstemmer>=2.2",
     "sentence-transformers>=3.0",
     "chromadb>=0.5",
 ]
-# Phase 4: generation + UI
+# Phase 3: grounded generation (Ollama / OpenAI-compatible over httpx) + Streamlit UI
 app = [
     "httpx>=0.27",
     "streamlit>=1.38",
 ]
+# Optional: Claude through the Anthropic API
+anthropic = ["anthropic>=2.0"]
 dev = [
     "pytest>=8.0",
     "ruff>=0.6",
     "mypy>=1.10",
 ]
-all = ["constitution-rag[ingest,retrieval,app,dev]"]
+all = ["constitution-rag[ingest,retrieval,app,anthropic,dev]"]
+
+[project.scripts]
+crag = "constitution_rag.cli:main"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/constitution_rag"]

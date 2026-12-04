@@ -23,15 +23,16 @@ The Constitution's numbering breaks naive pipelines, so identifiers are first-cl
 1. **Foundations** (done): project scaffolding, `normalizer.py`, shared pydantic schemas, tests.
 2. **Ingestion** (done): `parser.py` and `chunker.py` turn the Legislative Department edition
    into Article-level chunks with Part, Chapter, clauses, amendment history and status.
-3. **Retrieval and answers**: legal BM25 plus `bge-base-en-v1.5` in ChromaDB, RRF, exact-match
-   boost, optional reranker, grounded generation via Ollama, Streamlit UI.
+3. **Retrieval and answers** (done): legal BM25 plus `bge-base-en-v1.5` in ChromaDB, RRF,
+   exact-match boost, optional reranker, grounded generation with checked citations via Ollama
+   (`qwen3.5:9b`), a `crag` CLI and a Streamlit UI.
 4. **Evaluation**: Article Recall@K, near-miss queries (21 vs 21A), and faithfulness.
 
 ## Layout
 
 ```
 indian-constitution-rag/
-├── pyproject.toml          # deps split by phase: ingest / retrieval / app / dev
+├── pyproject.toml          # deps split by phase: ingest / retrieval / app / anthropic / dev
 ├── data/
 │   ├── raw/                # put the Constitution PDF here (git-ignored)
 │   └── processed/          # parsed chunks (git-ignored)
@@ -41,12 +42,20 @@ indian-constitution-rag/
 │   ├── parser.py           # pages -> Preamble, Articles, Schedules (+ footnotes, status)
 │   ├── chunker.py          # Article-bounded chunks, long Articles split by clause
 │   ├── ingest.py           # CLI: source -> data/processed/chunks.jsonl
-│   └── schemas.py          # Chunk, ChunkMetadata, AmendmentNote, RetrievalHit
+│   ├── retriever.py        # legal BM25 + dense (ChromaDB) + RRF + exact boost + reranker
+│   ├── generator.py        # grounded prompt, citation checker/repair, LLM providers
+│   ├── pipeline.py         # ConstitutionQA: retrieve then generate
+│   ├── cli.py              # `crag doctor | index | search | ask | ui`
+│   ├── app.py              # Streamlit UI
+│   └── schemas.py          # Chunk, ChunkMetadata, RetrievalHit, GroundedAnswer, Citation
 └── tests/
     ├── fixtures/sample_constitution.txt   # small excerpt mimicking the official layout
     ├── test_normalizer.py
     ├── test_parser.py
     ├── test_chunker.py
+    ├── test_retriever.py
+    ├── test_generator.py
+    ├── test_cli.py
     └── test_schemas.py
 ```
 
@@ -93,7 +102,7 @@ Source:            constitution_of_india.txt
 Articles:          503  (omitted/repealed: 33)
 Schedules/Lists:   15
 Footnotes:         761  (unattached: 4)
-Chunks:            745  (provisions split by clause: 76)
+Chunks:            746  (provisions split by clause: 77)
 Chunk tokens:      max 394, mean 219
 ```
 
@@ -122,3 +131,71 @@ What the parser handles:
 - Schedules, with the Seventh Schedule split into its three Lists and chunked entry by entry.
 
 With the full source in `data/raw/`, `pytest` also runs the whole-document checks.
+
+## Asking questions (Phase 3)
+
+Everything runs on the Mac: Ollama for the model, `bge-base-en-v1.5` on MPS for embeddings.
+Together with the optional reranker this stays well inside 16 GB.
+
+```bash
+pip install -e ".[ingest,retrieval,app,dev]"
+ollama pull qwen3.5:9b                      # ~6.6 GB, once
+python -m constitution_rag.ingest data/raw/constitution_of_india.txt
+crag index                                  # embeds the chunks into data/index/chroma (once)
+crag doctor                                 # checks data, index, Ollama and the model
+crag search "Is 21A different from Article 21?"
+crag ask "What does Article 39(a) require, and how is it different from Article 39A?" --sources
+crag ui                                     # Streamlit app at http://localhost:8501
+```
+
+### How retrieval works
+
+1. The query is read by the normalizer: `21A`, `Art. 21-A` and `Article 21A` all become
+   `ART_21A`; `19(1)(a)` becomes `ART_19` plus clause `1(a)`; `Entry 97 of List I` becomes
+   `SCHED_7_LIST_1` plus entry 97; `44th Amendment` becomes `AMEND_44`.
+2. **BM25** runs over stemmed words plus exact identifier tokens (`art_21a`, `art_19_1_a`,
+   `sched_7_list_1_entry_97`), so `Article 21` and `Article 21A` never share a token.
+   Everyday names are mapped to the Constitution's wording (`Lok Sabha` to "House of the People").
+3. **Dense search** with `bge-base-en-v1.5` in ChromaDB (cosine, with metadata filters).
+4. **Reciprocal Rank Fusion** (k = 60) merges the two rankings.
+5. **Exact-match boost.** Every chunk of a provision the query names is added if missing and
+   lifted above all other results; the chunk holding the named clause comes first. A near
+   miss (21 for 21A, 39A for 39(a)) gets nothing.
+6. Provisions changed by a named Amendment Act are lifted; a named Part gets a small boost.
+7. **Omitted or repealed** provisions are demoted unless the query names them or asks about
+   history (`--include-inactive` / `--no-include-inactive` to override).
+8. Optional **cross-encoder** (`bge-reranker-base`, `--rerank`) reorders the rest, with exact
+   matches kept on top.
+
+### How answers are checked
+
+The model sees only the retrieved passages, each labelled with the citation to use, such as
+`Cite as: [Article 21A, Part III] (in force)`, plus its amendment footnotes. Then every
+bracketed citation in the answer is parsed and checked:
+
+- formatting is fixed in code: `[Art. 21-A]` becomes `[Article 21A, Part III]`, a wrong Part is
+  corrected, `[Source 2]` becomes that source's citation;
+- a provision that was not retrieved, a clause or Schedule entry that does not exist, or an
+  answer with no citations gets **one repair pass**, with the list of allowed citations;
+- citations that are still wrong are removed and reported, and the answer is marked unverified.
+
+Case law is kept apart from the text: it appears only when the question asks about judgments,
+under its own heading marked as general knowledge, and is never cited as constitutional text.
+If the sources do not answer, the model says so instead of guessing.
+
+### Settings
+
+Every field in `config.py` can be set with a `CRAG_` environment variable:
+
+| Variable | Default | |
+|---|---|---|
+| `CRAG_OLLAMA_MODEL` | `qwen3.5:9b` | any model you have pulled |
+| `CRAG_OLLAMA_NUM_CTX` | `8192` | context window sent to Ollama |
+| `CRAG_TOP_K` / `CRAG_CANDIDATES` | `6` / `40` | passages given to the model / fused per search |
+| `CRAG_USE_RERANKER` | `false` | turn on the cross-encoder |
+| `CRAG_LLM_PROVIDER` | `ollama` | or `openai` (any OpenAI-compatible server) or `anthropic` |
+| `CRAG_API_BASE_URL`, `CRAG_API_MODEL` | | for `openai`; key from `CRAG_API_KEY` or `OPENAI_API_KEY` |
+
+For Claude instead of a local model: `pip install -e ".[anthropic]"`, then
+`ant auth login` (or set `ANTHROPIC_API_KEY`) and `crag ask "..." --provider anthropic`
+(default model `claude-opus-5-5`, effort set by `CRAG_API_EFFORT`).

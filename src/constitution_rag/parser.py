@@ -175,7 +175,7 @@ def load_pages_from_pdf(path: str | Path) -> list[RawPage]:
     import pymupdf  # type: ignore[import-not-found, unused-ignore]
 
     pages: list[RawPage] = []
-    with pymupdf.open(str(path)) as doc:
+    with pymupdf.open(str(path)) as doc:  # type: ignore[no-untyped-call, unused-ignore]
         for i, page in enumerate(doc, start=1):
             raw = page.get_text("text", sort=True)
             lines = [_clean_line(line) for line in raw.splitlines()]
@@ -563,7 +563,9 @@ class _Builder:
                 buf = _join_wrapped(buf, self.lines[j].text)
             m = re.search(r"\.?\]?\.?\s*[—–]\s*", buf)
             if m and m.start() > 0:
-                title = buf[: m.start()].strip().strip("[]").strip()
+                # Amendment brackets ("with respect to [the State of ...") are not
+                # part of the heading.
+                title = re.sub(r"\s*[\[\]]\s*", " ", buf[: m.start()]).strip()
                 return title.rstrip("."), buf[m.end() :].strip(), j
         return None
 
