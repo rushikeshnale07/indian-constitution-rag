@@ -16,6 +16,7 @@ data/raw/*
 data/processed/*
 !data/processed/.gitkeep
 data/index/
+data/eval/
 
 # OS / editors
 .DS_Store

@@ -2,10 +2,6 @@
 
 from __future__ import annotations
 
-import hashlib
-import math
-from collections.abc import Sequence
-
 import pytest
 
 pytest.importorskip("rank_bm25")
@@ -14,6 +10,7 @@ pytest.importorskip("snowballstemmer")
 from constitution_rag.chunker import chunk_constitution  # noqa: E402
 from constitution_rag.parser import ParsedConstitution  # noqa: E402
 from constitution_rag.retriever import (  # noqa: E402
+    Embedder,
     HybridRetriever,
     InMemoryDenseIndex,
     LegalTokenizer,
@@ -25,28 +22,6 @@ from constitution_rag.retriever import (  # noqa: E402
     reciprocal_rank_fusion,
 )
 from constitution_rag.schemas import Chunk  # noqa: E402
-
-
-class HashEmbedder:
-    """Bag of stemmed words hashed into 128 dimensions: deterministic, offline."""
-
-    name = "hash-embedder"
-
-    def __init__(self) -> None:
-        self.tok = LegalTokenizer()
-
-    def _vec(self, text: str) -> list[float]:
-        v = [0.0] * 128
-        for w in self.tok.words(text):
-            v[int(hashlib.md5(w.encode()).hexdigest(), 16) % 128] += 1.0
-        n = math.sqrt(sum(x * x for x in v)) or 1.0
-        return [x / n for x in v]
-
-    def embed_documents(self, texts: Sequence[str]) -> list[list[float]]:
-        return [self._vec(t) for t in texts]
-
-    def embed_query(self, text: str) -> list[float]:
-        return self._vec(text)
 
 
 class ReverseReranker:
@@ -67,8 +42,8 @@ def bm25_only(chunks: list[Chunk]) -> HybridRetriever:
 
 
 @pytest.fixture(scope="module")
-def hybrid(chunks: list[Chunk]) -> HybridRetriever:
-    embedder = HashEmbedder()
+def hybrid(chunks: list[Chunk], hash_embedder: Embedder) -> HybridRetriever:
+    embedder = hash_embedder
     index = InMemoryDenseIndex()
     build_dense_index(chunks, embedder, index)
     return HybridRetriever(chunks, embedder=embedder, dense=index)
@@ -227,11 +202,13 @@ def test_reranker_keeps_exact_matches_pinned(chunks: list[Chunk]) -> None:
 # -- ChromaDB --------------------------------------------------------------------- #
 
 
-def test_chroma_index_roundtrip(chunks: list[Chunk], tmp_path: object) -> None:
+def test_chroma_index_roundtrip(
+    chunks: list[Chunk], tmp_path: object, hash_embedder: Embedder
+) -> None:
     pytest.importorskip("chromadb")
     from constitution_rag.retriever import ChromaDenseIndex
 
-    embedder = HashEmbedder()
+    embedder = hash_embedder
     index = ChromaDenseIndex(str(tmp_path), collection="test_constitution")
     assert build_dense_index(chunks, embedder, index) == len(chunks)
     assert index.count() == len(chunks)
@@ -243,3 +220,8 @@ def test_chroma_index_roundtrip(chunks: list[Chunk], tmp_path: object) -> None:
     assert index.count() == len(chunks)
     r = HybridRetriever(chunks, embedder=embedder, dense=index)
     assert r.retrieve("Article 21A", 1)[0].chunk.metadata.article_number == "ART_21A"
+
+
+def test_still_marks_a_question_as_historical() -> None:
+    assert analyze_query("Is the right to property still a fundamental right?").historical
+    assert "duration" in expand_query("How long does the House of the People last?")

@@ -170,6 +170,71 @@ def cmd_ui(args: argparse.Namespace) -> int:
     return subprocess.call([sys.executable, "-m", "streamlit", "run", str(app), *args.extra])
 
 
+def cmd_eval(args: argparse.Namespace) -> int:
+    from constitution_rag import evaluation as ev
+    from constitution_rag.pipeline import ConstitutionQA
+
+    s = _settings(args)
+    questions = ev.load_golden(args.golden)
+    if args.category:
+        questions = [q for q in questions if q.category in args.category]
+    if args.ids:
+        questions = [q for q in questions if q.id in args.ids]
+    if args.limit:
+        questions = questions[: args.limit]
+    retriever = _retriever(args, s)
+    problems = ev.check_golden(questions, retriever.known)
+    if problems:
+        print("golden set problems:\n  " + "\n  ".join(problems), file=sys.stderr)
+        return 1
+
+    retrieval_reports: list[ev.RetrievalReport] = []
+    answer_report: ev.AnswerReport | None = None
+    if args.what == "retrieval":
+        if args.modes:
+            modes = args.modes
+        elif retriever.dense is None:
+            modes = ["bm25", "hybrid"]
+            print("(no dense index: 'hybrid' here is BM25 plus the exact-provision boost)")
+        else:
+            modes = ["bm25", "dense", "rrf", "hybrid"]
+            if retriever.reranker is not None:
+                modes.append("hybrid+rerank")
+        for mode in modes:
+            report = ev.evaluate_retrieval(retriever, questions, mode)
+            retrieval_reports.append(report)
+            print(
+                f"{mode:>14}: R@1 {report.recall[1]:.0%}  R@5 {report.recall[5]:.0%}  "
+                f"MRR {report.mrr:.2f}  ({report.seconds:.1f}s)"
+            )
+    else:
+        provider = provider_from_settings(s)
+        qa = ConstitutionQA.build(retriever, provider)
+        judge = None if args.no_judge else provider
+
+        def progress(i: int, n: int, r: ev.AnswerResult) -> None:
+            status = (
+                "error"
+                if r.error
+                else "refused"
+                if r.refused
+                else ("ok" if r.cites_expected else "miss" if r.answerable else "should refuse")
+            )
+            print(
+                f"[{i}/{n}] {r.id:<16} {status:<13} "
+                f"{'verified' if r.verified else 'unverified':<10}"
+                f" {r.seconds:5.1f}s  cited: {', '.join(r.cited) or '-'}",
+                flush=True,
+            )
+
+        answer_report = ev.evaluate_answers(qa, questions, judge, progress)
+    folder = ev.save_reports(args.out or s.data_dir / "eval", retrieval_reports, answer_report)
+    print()
+    print(ev.report_markdown(retrieval_reports, answer_report))
+    print(f"Saved {folder / 'report.md'} and report.json")
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     ap = argparse.ArgumentParser(prog="crag", description=__doc__.split("\n")[0])
     sub = ap.add_subparsers(dest="command", required=True)
@@ -205,6 +270,23 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--model", help="override the model for the chosen provider")
     p.add_argument("--sources", action="store_true", help="list the passages used")
     p.set_defaults(func=cmd_ask)
+
+    p = sub.add_parser("eval", help="score retrieval or answers on the golden questions")
+    p.add_argument("what", choices=["retrieval", "answers"])
+    p.add_argument(
+        "--modes", nargs="+", help="retrieval modes: bm25 dense rrf hybrid hybrid+rerank"
+    )
+    p.add_argument("--category", nargs="+", help="only these categories (near_miss, clause, ...)")
+    p.add_argument("--ids", nargs="+", help="only these question ids")
+    p.add_argument("--limit", type=int, help="only the first N questions")
+    p.add_argument("--no-dense", action="store_true", help="BM25 only (no embeddings)")
+    p.add_argument("--rerank", action="store_true", help="load the cross-encoder")
+    p.add_argument("--no-judge", action="store_true", help="skip the claim-by-claim check")
+    p.add_argument("--provider", choices=["ollama", "openai", "anthropic"])
+    p.add_argument("--model", help="override the model for the chosen provider")
+    p.add_argument("--golden", help="a JSONL golden set (default: the bundled one)")
+    p.add_argument("--out", help="report folder (default: data/eval)")
+    p.set_defaults(func=cmd_eval)
 
     p = sub.add_parser("ui", help="open the Streamlit app")
     p.add_argument("extra", nargs=argparse.REMAINDER, help="passed to `streamlit run`")

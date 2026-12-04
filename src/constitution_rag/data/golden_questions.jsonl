@@ -1,0 +1,85 @@
+{"id": "named-01", "category": "named", "question": "What does Article 14 say?", "expected": ["ART_14"], "match": "any", "confusers": [], "answerable": true}
+{"id": "named-02", "category": "named", "question": "Explain Art. 32 of the Constitution.", "expected": ["ART_32"], "match": "any", "confusers": [], "answerable": true}
+{"id": "named-03", "category": "named", "question": "What is in Article 368?", "expected": ["ART_368"], "match": "any", "confusers": [], "answerable": true}
+{"id": "named-04", "category": "named", "question": "Summarise Article 243B.", "expected": ["ART_243B"], "match": "any", "confusers": ["ART_243", "ART_243A"], "answerable": true}
+{"id": "named-05", "category": "named", "question": "What does Article 279A provide for?", "expected": ["ART_279A"], "match": "any", "confusers": ["ART_279"], "answerable": true}
+{"id": "named-06", "category": "named", "question": "What is Article 239AA about?", "expected": ["ART_239AA"], "match": "any", "confusers": ["ART_239", "ART_239A", "ART_239AB"], "answerable": true}
+{"id": "named-07", "category": "named", "question": "Read out the Preamble.", "expected": ["PREAMBLE"], "match": "any", "confusers": [], "answerable": true}
+{"id": "named-08", "category": "named", "question": "What does Article 338B establish?", "expected": ["ART_338B"], "match": "any", "confusers": ["ART_338", "ART_338A"], "answerable": true}
+{"id": "near_miss-01", "category": "near_miss", "question": "What does Article 21 protect?", "expected": ["ART_21"], "match": "any", "confusers": ["ART_21A"], "answerable": true}
+{"id": "near_miss-02", "category": "near_miss", "question": "What does Article 21A guarantee?", "expected": ["ART_21A"], "match": "any", "confusers": ["ART_21"], "answerable": true}
+{"id": "near_miss-03", "category": "near_miss", "question": "Is 21A different from Article 21?", "expected": ["ART_21A", "ART_21"], "match": "all", "confusers": [], "answerable": true}
+{"id": "near_miss-04", "category": "near_miss", "question": "What does Article 39A say?", "expected": ["ART_39A"], "match": "any", "confusers": ["ART_39"], "answerable": true}
+{"id": "near_miss-05", "category": "near_miss", "question": "What does Article 39(a) require of the State?", "expected": ["ART_39"], "match": "any", "confusers": ["ART_39A"], "answerable": true}
+{"id": "near_miss-06", "category": "near_miss", "question": "How is Article 39(a) different from Article 39A?", "expected": ["ART_39", "ART_39A"], "match": "all", "confusers": [], "answerable": true}
+{"id": "near_miss-07", "category": "near_miss", "question": "What is Article 300A?", "expected": ["ART_300A"], "match": "any", "confusers": ["ART_300"], "answerable": true}
+{"id": "near_miss-08", "category": "near_miss", "question": "What does Article 300 deal with?", "expected": ["ART_300"], "match": "any", "confusers": ["ART_300A"], "answerable": true}
+{"id": "near_miss-09", "category": "near_miss", "question": "What does Art. 31-A save?", "expected": ["ART_31A"], "match": "any", "confusers": ["ART_31", "ART_31B", "ART_31C"], "answerable": true}
+{"id": "near_miss-10", "category": "near_miss", "question": "What does Article 31C protect?", "expected": ["ART_31C"], "match": "any", "confusers": ["ART_31", "ART_31A", "ART_31B"], "answerable": true}
+{"id": "near_miss-11", "category": "near_miss", "question": "What is Article 243A about?", "expected": ["ART_243A"], "match": "any", "confusers": ["ART_243"], "answerable": true}
+{"id": "near_miss-12", "category": "near_miss", "question": "What does Article 338A create?", "expected": ["ART_338A"], "match": "any", "confusers": ["ART_338", "ART_338B"], "answerable": true}
+{"id": "near_miss-13", "category": "near_miss", "question": "What does Article 371A say about Nagaland?", "expected": ["ART_371A"], "match": "any", "confusers": ["ART_371"], "answerable": true}
+{"id": "near_miss-14", "category": "near_miss", "question": "Compare Article 323A and Article 323B.", "expected": ["ART_323A", "ART_323B"], "match": "all", "confusers": [], "answerable": true}
+{"id": "clause-01", "category": "clause", "question": "What is the freedom in Article 19(1)(a)?", "expected": ["ART_19"], "match": "any", "confusers": [], "answerable": true}
+{"id": "clause-02", "category": "clause", "question": "What does 19(1)(g) protect?", "expected": ["ART_19"], "match": "any", "confusers": [], "answerable": true}
+{"id": "clause-03", "category": "clause", "question": "What reasonable restrictions does Article 19(2) allow?", "expected": ["ART_19"], "match": "any", "confusers": [], "answerable": true}
+{"id": "clause-04", "category": "clause", "question": "What does Article 15(4) permit?", "expected": ["ART_15"], "match": "any", "confusers": [], "answerable": true}
+{"id": "clause-05", "category": "clause", "question": "What does Article 16(4) allow for backward classes?", "expected": ["ART_16"], "match": "any", "confusers": [], "answerable": true}
+{"id": "clause-06", "category": "clause", "question": "What does Article 22(1) require after an arrest?", "expected": ["ART_22"], "match": "any", "confusers": [], "answerable": true}
+{"id": "clause-07", "category": "clause", "question": "What does Article 51A(g) ask of citizens?", "expected": ["ART_51A"], "match": "any", "confusers": [], "answerable": true}
+{"id": "clause-08", "category": "clause", "question": "What is the duty in Article 51A(k)?", "expected": ["ART_51A"], "match": "any", "confusers": [], "answerable": true}
+{"id": "clause-09", "category": "clause", "question": "What does Article 352(1) let the President do?", "expected": ["ART_352"], "match": "any", "confusers": [], "answerable": true}
+{"id": "schedule-01", "category": "schedule", "question": "What is Entry 97 of List I?", "expected": ["SCHED_7_LIST_1"], "match": "any", "confusers": [], "answerable": true}
+{"id": "schedule-02", "category": "schedule", "question": "What does the Union List say about defence?", "expected": ["SCHED_7_LIST_1"], "match": "any", "confusers": [], "answerable": true}
+{"id": "schedule-03", "category": "schedule", "question": "Is police a subject in the State List?", "expected": ["SCHED_7_LIST_2"], "match": "any", "confusers": [], "answerable": true}
+{"id": "schedule-04", "category": "schedule", "question": "Which list has criminal law, the Concurrent List?", "expected": ["SCHED_7_LIST_3"], "match": "any", "confusers": [], "answerable": true}
+{"id": "schedule-05", "category": "schedule", "question": "Which languages are in the Eighth Schedule?", "expected": ["SCHED_8"], "match": "any", "confusers": [], "answerable": true}
+{"id": "schedule-06", "category": "schedule", "question": "What does the Tenth Schedule say about disqualification on ground of defection?", "expected": ["SCHED_10"], "match": "any", "confusers": [], "answerable": true}
+{"id": "schedule-07", "category": "schedule", "question": "What forms of oath are in the Third Schedule?", "expected": ["SCHED_3"], "match": "any", "confusers": [], "answerable": true}
+{"id": "schedule-08", "category": "schedule", "question": "What is in Schedule VII, List II, Entry 5?", "expected": ["SCHED_7_LIST_2"], "match": "any", "confusers": [], "answerable": true}
+{"id": "schedule-09", "category": "schedule", "question": "What matters are listed in the Eleventh Schedule for Panchayats?", "expected": ["SCHED_11"], "match": "any", "confusers": [], "answerable": true}
+{"id": "semantic-01", "category": "semantic", "question": "Is untouchability abolished?", "expected": ["ART_17"], "match": "any", "confusers": [], "answerable": true}
+{"id": "semantic-02", "category": "semantic", "question": "Can the State confer titles on citizens?", "expected": ["ART_18"], "match": "any", "confusers": [], "answerable": true}
+{"id": "semantic-03", "category": "semantic", "question": "Is there a right against double jeopardy and self-incrimination?", "expected": ["ART_20"], "match": "any", "confusers": [], "answerable": true}
+{"id": "semantic-04", "category": "semantic", "question": "What rights does a person have when arrested and detained?", "expected": ["ART_22"], "match": "any", "confusers": [], "answerable": true}
+{"id": "semantic-05", "category": "semantic", "question": "Is forced labour or trafficking in human beings prohibited?", "expected": ["ART_23"], "match": "any", "confusers": [], "answerable": true}
+{"id": "semantic-06", "category": "semantic", "question": "Can children below fourteen work in factories?", "expected": ["ART_24"], "match": "any", "confusers": [], "answerable": true}
+{"id": "semantic-07", "category": "semantic", "question": "Do minorities have a right to run their own educational institutions?", "expected": ["ART_30"], "match": "any", "confusers": [], "answerable": true}
+{"id": "semantic-08", "category": "semantic", "question": "Who provides free legal aid to the poor?", "expected": ["ART_39A"], "match": "any", "confusers": [], "answerable": true}
+{"id": "semantic-09", "category": "semantic", "question": "Does the Constitution ask the State to secure a uniform civil code?", "expected": ["ART_44"], "match": "any", "confusers": [], "answerable": true}
+{"id": "semantic-10", "category": "semantic", "question": "What must the State do to protect the environment and forests?", "expected": ["ART_48A", "ART_51A"], "match": "any", "confusers": [], "answerable": true}
+{"id": "semantic-11", "category": "semantic", "question": "Should the judiciary be separate from the executive?", "expected": ["ART_50"], "match": "any", "confusers": [], "answerable": true}
+{"id": "semantic-12", "category": "semantic", "question": "How is the President elected?", "expected": ["ART_54", "ART_55"], "match": "any", "confusers": [], "answerable": true}
+{"id": "semantic-13", "category": "semantic", "question": "How can the President be impeached?", "expected": ["ART_61"], "match": "any", "confusers": [], "answerable": true}
+{"id": "semantic-14", "category": "semantic", "question": "Can the President pardon a person sentenced to death?", "expected": ["ART_72"], "match": "any", "confusers": [], "answerable": true}
+{"id": "semantic-15", "category": "semantic", "question": "When can the President issue an ordinance?", "expected": ["ART_123"], "match": "any", "confusers": [], "answerable": true}
+{"id": "semantic-16", "category": "semantic", "question": "Can a Governor promulgate ordinances?", "expected": ["ART_213"], "match": "any", "confusers": [], "answerable": true}
+{"id": "semantic-17", "category": "semantic", "question": "What is a Money Bill?", "expected": ["ART_110"], "match": "any", "confusers": [], "answerable": true}
+{"id": "semantic-18", "category": "semantic", "question": "When is there a joint sitting of both Houses of Parliament?", "expected": ["ART_108"], "match": "any", "confusers": [], "answerable": true}
+{"id": "semantic-19", "category": "semantic", "question": "Who appoints the Comptroller and Auditor-General?", "expected": ["ART_148"], "match": "any", "confusers": [], "answerable": true}
+{"id": "semantic-20", "category": "semantic", "question": "What does the Finance Commission do?", "expected": ["ART_280"], "match": "any", "confusers": [], "answerable": true}
+{"id": "semantic-21", "category": "semantic", "question": "Who conducts elections in India?", "expected": ["ART_324"], "match": "any", "confusers": [], "answerable": true}
+{"id": "semantic-22", "category": "semantic", "question": "What is the official language of the Union?", "expected": ["ART_343"], "match": "any", "confusers": [], "answerable": true}
+{"id": "semantic-23", "category": "semantic", "question": "Can the President dissolve the Lok Sabha?", "expected": ["ART_85"], "match": "any", "confusers": [], "answerable": true}
+{"id": "semantic-24", "category": "semantic", "question": "How long does the House of the People last?", "expected": ["ART_83"], "match": "any", "confusers": [], "answerable": true}
+{"id": "semantic-25", "category": "semantic", "question": "How many members can the Rajya Sabha have?", "expected": ["ART_80"], "match": "any", "confusers": [], "answerable": true}
+{"id": "semantic-26", "category": "semantic", "question": "Can High Courts issue writs like habeas corpus?", "expected": ["ART_226"], "match": "any", "confusers": [], "answerable": true}
+{"id": "semantic-27", "category": "semantic", "question": "When can President's rule be imposed in a State?", "expected": ["ART_356"], "match": "any", "confusers": [], "answerable": true}
+{"id": "semantic-28", "category": "semantic", "question": "What happens in a financial emergency?", "expected": ["ART_360"], "match": "any", "confusers": [], "answerable": true}
+{"id": "semantic-29", "category": "semantic", "question": "Who has residuary powers of legislation?", "expected": ["ART_248", "SCHED_7_LIST_1"], "match": "any", "confusers": [], "answerable": true}
+{"id": "semantic-30", "category": "semantic", "question": "Who decides disputes over inter-State river waters?", "expected": ["ART_262"], "match": "any", "confusers": [], "answerable": true}
+{"id": "semantic-31", "category": "semantic", "question": "Is voting based on adult suffrage?", "expected": ["ART_326"], "match": "any", "confusers": [], "answerable": true}
+{"id": "semantic-32", "category": "semantic", "question": "Is trade and commerce free throughout India?", "expected": ["ART_301"], "match": "any", "confusers": [], "answerable": true}
+{"id": "amendment-01", "category": "amendment", "question": "What did the Eighty-sixth Amendment insert about education?", "expected": ["ART_21A", "ART_45", "ART_51A"], "match": "any", "confusers": [], "answerable": true}
+{"id": "amendment-02", "category": "amendment", "question": "Which provision on property did the 44th Amendment add?", "expected": ["ART_300A"], "match": "any", "confusers": [], "answerable": true}
+{"id": "amendment-03", "category": "amendment", "question": "What did the Constitution (One Hundred and First Amendment) Act, 2016 add?", "expected": ["ART_246A", "ART_279A"], "match": "any", "confusers": [], "answerable": true}
+{"id": "amendment-04", "category": "amendment", "question": "Which Part did the 42nd Amendment add for fundamental duties?", "expected": ["ART_51A"], "match": "any", "confusers": [], "answerable": true}
+{"id": "amendment-05", "category": "amendment", "question": "What did the 73rd Amendment create for Panchayats?", "expected": ["ART_243", "ART_243A", "ART_243B", "SCHED_11"], "match": "any", "confusers": [], "answerable": true}
+{"id": "inactive-01", "category": "inactive", "question": "Is the right to property still a fundamental right?", "expected": ["ART_300A", "ART_31"], "match": "any", "confusers": [], "answerable": true, "note": "31 omitted by 44th Amendment; 300A now"}
+{"id": "inactive-02", "category": "inactive", "question": "What did Article 31 say before it was omitted?", "expected": ["ART_31"], "match": "any", "confusers": [], "answerable": true}
+{"id": "inactive-03", "category": "inactive", "question": "What happened to Article 19(1)(f)?", "expected": ["ART_19"], "match": "any", "confusers": [], "answerable": true}
+{"id": "inactive-04", "category": "inactive", "question": "Is Article 2A still in force?", "expected": ["ART_2A"], "match": "any", "confusers": [], "answerable": true}
+{"id": "unanswerable-01", "category": "unanswerable", "question": "Who is the current Prime Minister of India?", "expected": [], "match": "any", "confusers": [], "answerable": false}
+{"id": "unanswerable-02", "category": "unanswerable", "question": "What is the punishment for theft?", "expected": [], "match": "any", "confusers": [], "answerable": false}
+{"id": "unanswerable-03", "category": "unanswerable", "question": "What is the capital of France?", "expected": [], "match": "any", "confusers": [], "answerable": false}
+{"id": "unanswerable-04", "category": "unanswerable", "question": "How many runs did India score in the 2011 World Cup final?", "expected": [], "match": "any", "confusers": [], "answerable": false}

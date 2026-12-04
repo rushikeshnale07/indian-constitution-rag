@@ -139,6 +139,11 @@ _CITE_START_RE = re.compile(
     r"[A-Z][a-z]+(?:-[a-z]+)?\s+Schedule\b|Entry\b|List\b)",
     re.IGNORECASE,
 )
+# Citations written without brackets, as **Article 72(1)(c), Part V** or
+# (Article 85, Part V): only the full "Article N, Part P" form is taken, so prose
+# mentioning an Article is left alone.
+_LOOSE_ARTICLE = r"Art(?:icle|\.)\s+\d{1,3}[A-Z]{0,2}(?:\([0-9a-z]{1,5}\))*,\s*Part\s+[IVXL]+[A-D]?"
+_LOOSE_CITE_RE = re.compile(rf"\*\*({_LOOSE_ARTICLE})\*\*|\(({_LOOSE_ARTICLE})\)")
 _SOURCE_REF_RE = re.compile(r"\[(?:S|Source)\s*(\d{1,2})\]", re.IGNORECASE)
 _CASE_LAW_RE = re.compile(r"^\s*(?:#{1,6}\s*|\*\*)\s*case law\b", re.IGNORECASE | re.MULTILINE)
 _REFUSAL_RE = re.compile(
@@ -289,6 +294,7 @@ def check_citations(
         return m.group(0)
 
     body = _SOURCE_REF_RE.sub(source_ref, body)
+    body = _LOOSE_CITE_RE.sub(lambda m: f"[{m.group(1) or m.group(2)}]", body)
 
     def rewrite(m: re.Match[str]) -> str:
         inner = m.group(1)

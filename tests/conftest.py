@@ -8,7 +8,10 @@ tests that need it are skipped otherwise, since the source is not committed.
 
 from __future__ import annotations
 
+import hashlib
+import math
 import os
+from collections.abc import Sequence
 from pathlib import Path
 
 import pytest
@@ -43,3 +46,36 @@ def full_doc() -> ParsedConstitution:
     if source.suffix == ".pdf":
         pytest.importorskip("pymupdf")
     return parse_constitution(load_pages(source), source=source.name)
+
+
+class HashEmbedder:
+    """Bag of stemmed words hashed into 128 dimensions: deterministic and offline.
+
+    Stands in for bge-base, which tests can't download.
+    """
+
+    name = "hash-embedder"
+
+    def __init__(self) -> None:
+        from constitution_rag.retriever import LegalTokenizer
+
+        self.tok = LegalTokenizer()
+
+    def _vec(self, text: str) -> list[float]:
+        v = [0.0] * 128
+        for w in self.tok.words(text):
+            v[int(hashlib.md5(w.encode()).hexdigest(), 16) % 128] += 1.0
+        n = math.sqrt(sum(x * x for x in v)) or 1.0
+        return [x / n for x in v]
+
+    def embed_documents(self, texts: Sequence[str]) -> list[list[float]]:
+        return [self._vec(t) for t in texts]
+
+    def embed_query(self, text: str) -> list[float]:
+        return self._vec(text)
+
+
+@pytest.fixture(scope="session")
+def hash_embedder() -> HashEmbedder:
+    pytest.importorskip("snowballstemmer")
+    return HashEmbedder()
