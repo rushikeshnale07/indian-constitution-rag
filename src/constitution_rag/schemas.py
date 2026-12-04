@@ -99,3 +99,45 @@ class RetrievalHit(BaseModel):
     dense_rank: int | None = None
     rerank_score: float | None = None
     exact_match_boost: bool = False
+
+
+class Citation(BaseModel):
+    """A citation the model wrote, resolved to a provision in the sources."""
+
+    text: str = Field(description='Canonical form, e.g. "[Article 19(1)(a), Part III]".')
+    provision: str = Field(description="Provision key: ART_19, SCHED_7_LIST_1, PREAMBLE.")
+    clause: str | None = Field(default=None, description='Clause or entry, e.g. "1(a)", "97".')
+    in_force: bool = True
+
+
+CitationProblem = Literal["not_in_sources", "unknown_provision", "unknown_clause", "malformed"]
+
+
+class CitationIssue(BaseModel):
+    """A citation that could not be matched to the retrieved sources."""
+
+    citation: str = Field(description="The citation as the model wrote it.")
+    problem: CitationProblem
+    detail: str = ""
+
+
+class GroundedAnswer(BaseModel):
+    """An answer, the sources it was built from, and how well its citations held up."""
+
+    question: str
+    answer: str
+    citations: list[Citation] = Field(default_factory=list)
+    issues: list[CitationIssue] = Field(
+        default_factory=list, description="Problems left after the repair pass."
+    )
+    warnings: list[str] = Field(default_factory=list)
+    hits: list[RetrievalHit] = Field(default_factory=list)
+    refused: bool = Field(default=False, description="The sources did not answer it.")
+    repaired: bool = Field(default=False, description="A repair pass was needed.")
+    uncited_passages: int = Field(default=0, description="Paragraphs or bullets with no citation.")
+    model: str = ""
+
+    @property
+    def verified(self) -> bool:
+        """Every citation resolved to a retrieved provision, and there is at least one."""
+        return not self.issues and (self.refused or bool(self.citations))
